@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../../partials/head') %>
+  </head>
+  <body>
+    <%- include('../../partials/nav') %>
+    <main class="container py-4" style="max-width: 800px">
+      <h1 class="h3 mb-3"><%= title %></h1>
+      <% if (typeof errors !== 'undefined' && errors && errors.length) { %>
+      <div class="alert alert-danger">
+        <ul class="mb-0">
+          <% errors.forEach(function (e) { %>
+          <li><%= e.msg || e %></li>
+          <% }) %>
+        </ul>
+      </div>
+      <% } %>
+      <form method="post" action="<%= action %>" class="card card-body shadow-sm">
+        <div class="mb-3">
+          <label class="form-label" for="doc_no">Doc No</label>
+          <select class="form-select" id="doc_no" name="doc_no" required>
+            <option value="">Select…</option>
+            <% docOptions.forEach(function (d) { %>
+            <option value="<%= d.doc_no %>" <%= (row.doc_no || '') === d.doc_no ? 'selected' : '' %>><%= d.doc_no %></option>
+            <% }) %>
+          </select>
+          <div class="form-text">Must exist in Master Register or SOP Register.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="revision_no">Revision number</label>
+          <input class="form-control" id="revision_no" name="revision_no" required value="<%= row.revision_no || '' %>" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="revision_date">Revision date</label>
+          <input type="date" class="form-control" id="revision_date" name="revision_date" value="<%= row.revision_date || '' %>" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="change_summary">Change summary</label>
+          <textarea class="form-control" id="change_summary" name="change_summary" rows="3"><%= row.change_summary || '' %></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="status">Status</label>
+          <select class="form-select" id="status" name="status" required>
+            <% ['Draft','Active','Archived','Reference'].forEach(function (s) { %>
+            <option value="<%= s %>" <%= (row.status || 'Draft') === s ? 'selected' : '' %>><%= s %></option>
+            <% }) %>
+          </select>
+          <div class="form-text">Setting to Active records an approval (authorised roles only).</div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="/registers/revision" class="btn btn-link">Cancel</a>
+      </form>
+    </main>
+    <%- include('../../partials/footer') %>
+  </body>
+</html>

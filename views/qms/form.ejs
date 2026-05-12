@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4" style="max-width: 880px">
+      <h1 class="h3 mb-3"><%= title %></h1>
+
+      <% if (errors && errors.length) { %>
+      <div class="alert alert-danger">
+        <ul class="mb-0">
+          <% errors.forEach(function (e) { %><li><%= e.msg || e %></li><% }) %>
+        </ul>
+      </div>
+      <% } %>
+
+      <form method="post" action="<%= action %>" class="card card-body shadow-sm" enctype="multipart/form-data">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="document_id">Document ID</label>
+            <input class="form-control" id="document_id" name="document_id" required
+                   placeholder="UAS-QRG-SEC-001"
+                   value="<%= row.document_id || '' %>" />
+            <div class="form-text">Stable identifier; reused across versions.</div>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label" for="version">Version</label>
+            <input class="form-control" id="version" name="version" required
+                   placeholder="1.0"
+                   value="<%= row.version || '' %>" />
+            <div class="form-text">Manual. Bump per change.</div>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label" for="document_type">Type</label>
+            <select class="form-select" id="document_type" name="document_type" required>
+              <% types.forEach(function (t) { %>
+              <option value="<%= t %>" <%= (row.document_type || '') === t ? 'selected' : '' %>><%= t %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="title">Title</label>
+          <input class="form-control" id="title" name="title" required value="<%= row.title || '' %>" />
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="owner">Owner</label>
+            <input class="form-control" id="owner" name="owner" value="<%= row.owner || '' %>" placeholder="Person or role" />
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="approver">Approver</label>
+            <input class="form-control" id="approver" name="approver" value="<%= row.approver || '' %>" placeholder="Person or role" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="effective_date">Effective date</label>
+            <input type="date" class="form-control" id="effective_date" name="effective_date" value="<%= row.effective_date || '' %>" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="review_date">Review date</label>
+            <input type="date" class="form-control" id="review_date" name="review_date" value="<%= row.review_date || '' %>" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="department">Department</label>
+            <select class="form-select" id="department" name="department">
+              <option value="">—</option>
+              <% departments.forEach(function (d) { %>
+              <option value="<%= d %>" <%= (row.department || '') === d ? 'selected' : '' %>><%= d %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="parent_document">Parent document (optional)</label>
+          <input class="form-control" id="parent_document" name="parent_document" value="<%= row.parent_document || '' %>"
+                 placeholder="e.g. UAS-MAN-OPS-001" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="file">File</label>
+          <input class="form-control" id="file" name="file" type="file" />
+          <div class="form-text">PDF/Word/etc. Stored read-only under /uploads/qms.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="notes">Notes</label>
+          <textarea class="form-control" id="notes" name="notes" rows="2"><%= row.notes || '' %></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Create as Draft</button>
+        <a href="/qms" class="btn btn-link">Cancel</a>
+      </form>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('partials/head') %>
+  </head>
+  <body>
+    <%- include('partials/nav') %>
+    <main class="container py-4">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>">
+        <%= flash.msg %>
+      </div>
+      <% } %>
+
+      <section class="acss-hero">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+          <div>
+            <div class="acss-hero-eyebrow">Operational Status · SACAA Part&nbsp;101</div>
+            <h1>UASOC Compliance Overview</h1>
+            <p class="acss-hero-sub">
+              Live status across document control, personnel licensing, fleet readiness,
+              flight operations and safety management.
+            </p>
+          </div>
+          <div class="acss-hero-actions">
+            <a href="/documents/upload" class="btn btn-primary">Upload document</a>
+            <a href="/flights/new" class="btn btn-outline-light">Log flight</a>
+          </div>
+        </div>
+      </section>
+
+      <%
+        var _alerts = (typeof expiryAlerts !== 'undefined' && expiryAlerts) ? expiryAlerts : [];
+        var _isAdmin = currentUser && currentUser.roleName === 'Admin';
+      %>
+      <% if (_isAdmin && _alerts.length) {
+           var _expiredCount = _alerts.filter(function (a) { return a.state === 'expired'; }).length;
+           var _expiringCount = _alerts.length - _expiredCount;
+           var _warnDays = typeof personnelWarnDays !== 'undefined' ? personnelWarnDays : 45;
+      %>
+      <div class="alert alert-warning border-warning" role="alert">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+          <div>
+            <strong>Personnel compliance — renewal alerts</strong>
+            <span class="small text-muted">
+              ·
+              <% if (_expiredCount) { %><span class="text-danger fw-bold"><%= _expiredCount %> expired</span><% } %>
+              <% if (_expiredCount && _expiringCount) { %> · <% } %>
+              <% if (_expiringCount) { %><%= _expiringCount %> expiring within <%= _warnDays %> days<% } %>
+            </span>
+          </div>
+        </div>
+        <ul class="mb-0 ps-3 small">
+          <% _alerts.slice(0, 10).forEach(function (a) { %>
+          <li>
+            <a href="/personnel/<%= a.personnelId %>#doc-<%= a.docKind %>">
+              <strong><%= a.fullName %></strong>
+            </a>
+            — <%= a.docLabel %>
+            <% if (a.state === 'expired') { %>
+              <span class="badge bg-danger ms-1">Expired</span>
+              expired on <%= formatSaDate(a.expiryDate) %>
+              (<%= Math.abs(a.daysUntil) %> day<%= Math.abs(a.daysUntil) === 1 ? '' : 's' %> ago)
+            <% } else { %>
+              <span class="badge bg-warning text-dark ms-1">Expiring Soon</span>
+              expires on <%= formatSaDate(a.expiryDate) %>
+              (<%= a.daysUntil === 0 ? 'today' : 'in ' + a.daysUntil + ' day' + (a.daysUntil === 1 ? '' : 's') %>)
+            <% } %>
+          </li>
+          <% }) %>
+        </ul>
+        <% if (_alerts.length > 10) { %>
+        <div class="small text-muted mt-2">… and <%= _alerts.length - 10 %> more.</div>
+        <% } %>
+      </div>
+      <% } %>
+
+      <h2 class="h6 text-uppercase">Document Control</h2>
+      <div class="row g-3">
+        <div class="col-xl-3 col-md-6">
+          <a href="/documents" class="acss-stat-link">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Total controlled</div>
+              <div class="display-6"><%= stats.totalDocuments %></div>
+            </div></div>
+          </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <a href="/registers/master?status=Active" class="acss-stat-link">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Active</div>
+              <div class="display-6 text-success"><%= stats.activeDocuments %></div>
+            </div></div>
+          </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <a href="/registers/master?status=Draft" class="acss-stat-link">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Draft</div>
+              <div class="display-6 text-warning"><%= stats.draftDocuments %></div>
+            </div></div>
+          </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <a href="/registers/master" class="acss-stat-link">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Due for review</div>
+              <div class="display-6 <%= stats.dueForReview > 0 ? 'text-danger' : '' %>"><%= stats.dueForReview %></div>
+            </div></div>
+          </a>
+        </div>
+      </div>
+
+      <h2 class="h6 text-uppercase">Personnel &amp; Fleet</h2>
+      <div class="row g-3">
+        <div class="col-xl-3 col-md-6">
+          <a href="/personnel?role=Pilot&status=Active" class="acss-stat-link">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Active pilots</div>
+              <div class="display-6 text-success"><%= stats.pilotsActive %></div>
+            </div></div>
+          </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <a href="/personnel?role=Pilot" class="acss-stat-link">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Pilots — non-compliant</div>
+              <div class="display-6 text-danger"><%= stats.pilotsExpired %></div>
+            </div></div>
+          </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <a href="/fleet?status=Active" class="acss-stat-link">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Aircraft active</div>
+              <div class="display-6"><%= stats.fleet.Active %></div>
+            </div></div>
+          </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <a href="/fleet" class="acss-stat-link">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Inactive / Suspended</div>
+              <div class="display-6 text-warning"><%= stats.fleet.Inactive %> / <%= stats.fleet.Suspended %></div>
+            </div></div>
+          </a>
+        </div>
+      </div>
+
+      <h2 class="h6 text-uppercase">Flight Operations &amp; Safety</h2>
+      <div class="row g-3">
+        <div class="col-xl-3 col-md-6">
+          <a href="/flights" class="acss-stat-link">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Flights this month</div>
+              <div class="display-6"><%= stats.flightsMonth %></div>
+            </div></div>
+          </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <a href="/sms?status=Open" class="acss-stat-link">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Open incidents</div>
+              <div class="display-6 <%= stats.openIncidents > 0 ? 'text-danger' : '' %>"><%= stats.openIncidents %></div>
+            </div></div>
+          </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <a href="/sms?severity=Critical&status=Open" class="acss-stat-link">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Critical — open</div>
+              <div class="display-6 text-danger"><%= stats.criticalIncidents %></div>
+            </div></div>
+          </a>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <a href="/audits?status=Open" class="acss-stat-link">
+            <div class="card h-100"><div class="card-body">
+              <div class="text-muted small">Open audit findings</div>
+              <div class="display-6 <%= stats.openAudits > 0 ? 'text-warning' : '' %>"><%= stats.openAudits %></div>
+            </div></div>
+          </a>
+        </div>
+      </div>
+
+      <h2 class="h6 text-uppercase">Audit Log · Recent activity</h2>
+      <div class="table-responsive card">
+        <table class="table table-sm align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Timestamp</th>
+              <th>User</th>
+              <th>Action</th>
+              <th>Entity</th>
+              <th>Record ID</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% recentAudit.forEach(function (a) { %>
+            <tr>
+              <td class="text-nowrap"><%= formatSaDateTime(a.occurred_at) %></td>
+              <td><%= a.username || '—' %></td>
+              <td><%= a.action %></td>
+              <td><%= a.entity %></td>
+              <td><%= a.record_id || '—' %></td>
+              <td class="small text-break"><%= (typeof formatAuditDetails === 'function') ? formatAuditDetails(a.details, a.entity, a.action) : (a.details || '—') %></td>
+            </tr>
+            <% }) %>
+            <% if (!recentAudit.length) { %>
+            <tr><td colspan="6" class="text-muted">No audit entries yet.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <%- include('partials/footer') %>
+  </body>
+</html>

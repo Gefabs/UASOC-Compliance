@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../../partials/head') %>
+  </head>
+  <body>
+    <%- include('../../partials/nav') %>
+    <main class="container py-4">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>">
+        <%= flash.msg %>
+      </div>
+      <% } %>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0"><%= title %></h1>
+        <div class="d-flex gap-2">
+          <% if (currentUser.roleName !== 'Read Only') { %>
+          <a class="btn btn-outline-primary btn-sm" href="/registers/distribution/<%= row.id %>/edit">Edit</a>
+          <form method="post" action="/registers/distribution/<%= row.id %>/delete" onsubmit="return confirm('Delete this row?');">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+          </form>
+          <% } %>
+          <a href="/registers/distribution" class="btn btn-secondary btn-sm">Back</a>
+        </div>
+      </div>
+      <dl class="row card shadow-sm p-3">
+        <dt class="col-sm-3">Doc No</dt>
+        <dd class="col-sm-9"><%= row.doc_no %></dd>
+        <dt class="col-sm-3">Distributed to</dt>
+        <dd class="col-sm-9"><%= row.distributed_to %></dd>
+        <dt class="col-sm-3">Role / person</dt>
+        <dd class="col-sm-9"><%= row.role_or_person || '—' %></dd>
+        <dt class="col-sm-3">Distribution date</dt>
+        <dd class="col-sm-9"><%= formatSaDate(row.distribution_date) %></dd>
+        <dt class="col-sm-3">Acknowledgment required</dt>
+        <dd class="col-sm-9"><%= row.acknowledgment_required ? 'Yes' : 'No' %></dd>
+        <dt class="col-sm-3">Notes</dt>
+        <dd class="col-sm-9"><%= row.notes || '—' %></dd>
+      </dl>
+    </main>
+    <%- include('../../partials/footer') %>
+  </body>
+</html>

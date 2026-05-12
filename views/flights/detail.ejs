@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>"><%= flash.msg %></div>
+      <% } %>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0"><%= title %></h1>
+        <div class="d-flex gap-2">
+          <% if (currentUser.roleName !== 'Read Only') { %>
+          <a class="btn btn-outline-primary btn-sm" href="/flights/<%= row.id %>/edit">Edit</a>
+          <form method="post" action="/flights/<%= row.id %>/delete" onsubmit="return confirm('Delete this flight log?');">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+          </form>
+          <% } %>
+          <a href="/flights" class="btn btn-secondary btn-sm">Back</a>
+        </div>
+      </div>
+      <dl class="row card shadow-sm p-3">
+        <dt class="col-sm-3">Date</dt><dd class="col-sm-9"><%= formatSaDate(row.flight_date) %></dd>
+        <dt class="col-sm-3">Pilot</dt><dd class="col-sm-9"><a href="/personnel/<%= row.pilot_id %>"><%= row.pilot_name || '—' %></a><% if (row.license_number) { %> (license <%= row.license_number %>, exp <%= formatSaDate(row.license_expiry_date) || '—' %>)<% } %></dd>
+        <dt class="col-sm-3">Aircraft</dt><dd class="col-sm-9"><a href="/fleet/<%= row.aircraft_id %>"><%= row.registration_number || '—' %></a><% if (row.make_model) { %> — <%= row.make_model %><% } %></dd>
+        <dt class="col-sm-3">Location</dt><dd class="col-sm-9"><%= row.location || '—' %></dd>
+        <dt class="col-sm-3">Duration</dt><dd class="col-sm-9"><%= row.flight_duration %> hrs</dd>
+        <dt class="col-sm-3">Mission</dt><dd class="col-sm-9"><%= row.mission_description || '—' %></dd>
+        <dt class="col-sm-3">Weather</dt><dd class="col-sm-9"><%= row.weather_conditions || '—' %></dd>
+        <dt class="col-sm-3">Outcome</dt><dd class="col-sm-9"><%= row.outcome || '—' %></dd>
+        <dt class="col-sm-3">Incident</dt><dd class="col-sm-9"><% if (row.incident_flag) { %><span class="badge bg-danger">Yes</span><% } else { %>No<% } %></dd>
+        <dt class="col-sm-3">Notes</dt><dd class="col-sm-9"><%= row.notes || '—' %></dd>
+      </dl>
+
+      <h2 class="h5 mt-4">Linked incidents</h2>
+      <div class="table-responsive card shadow-sm">
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>Report date</th><th>Severity</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <% incidents.forEach(function (i) { %>
+            <tr>
+              <td class="text-nowrap"><%= formatSaDate(i.report_date) %></td>
+              <td><%= i.severity %></td>
+              <td><%= i.status %></td>
+              <td class="text-end"><a class="btn btn-outline-secondary btn-sm" href="/sms/<%= i.id %>">View</a></td>
+            </tr>
+            <% }) %>
+            <% if (!incidents.length) { %><tr><td colspan="4" class="text-muted">No incidents linked.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

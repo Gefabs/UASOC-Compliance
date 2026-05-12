@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>"><%= flash.msg %></div>
+      <% } %>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0"><%= title %></h1>
+        <div class="d-flex gap-2">
+          <% if (currentUser.roleName !== 'Read Only') { %>
+          <a class="btn btn-outline-primary btn-sm" href="/personnel/<%= row.id %>/edit">Edit</a>
+          <% if (row.status === 'Active') { %>
+          <form method="post" action="/personnel/<%= row.id %>/delete" onsubmit="return confirm('Permanently delete this Active record?');">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+          </form>
+          <% } %>
+          <% } %>
+          <a href="/personnel" class="btn btn-secondary btn-sm">Back</a>
+        </div>
+      </div>
+      <div class="card shadow-sm p-3">
+        <% var _failures = (typeof complianceFailures !== 'undefined' && complianceFailures)
+          ? complianceFailures
+          : (row.complianceFailures || []); %>
+        <% if (!row.compliant) { %>
+        <div class="alert alert-danger mb-3">
+          <strong>Non-compliant</strong>
+          <% if (_failures.length) { %>
+          <ul class="mb-0 mt-2">
+            <% _failures.forEach(function (msg) { %>
+            <li><%= msg %></li>
+            <% }) %>
+          </ul>
+          <% } %>
+        </div>
+        <% } else { %>
+        <div class="alert alert-success mb-3"><strong>Compliant</strong> — all checks passed for this role.</div>
+        <% } %>
+        <dl class="row mb-0">
+          <dt class="col-sm-3">Full name</dt><dd class="col-sm-9"><%= row.full_name %></dd>
+          <dt class="col-sm-3">Role</dt><dd class="col-sm-9"><%= row.role %></dd>
+          <dt class="col-sm-3">Employee ID</dt><dd class="col-sm-9"><%= row.employee_id || '—' %></dd>
+          <dt class="col-sm-3">ID number</dt><dd class="col-sm-9"><%= row.id_number || '—' %></dd>
+          <dt class="col-sm-3">License type / number</dt><dd class="col-sm-9"><%= row.license_type || '—' %> / <%= row.license_number || '—' %></dd>
+          <dt class="col-sm-3">Competency</dt><dd class="col-sm-9"><%= row.competency_status %></dd>
+          <dt class="col-sm-3">Operational status</dt>
+          <dd class="col-sm-9">
+            <% const ps = row.status === 'Active' ? 'success' : row.status === 'Grounded' ? 'warning' : 'secondary'; %>
+            <span class="badge bg-<%= ps %>"><%= row.status %></span>
+          </dd>
+          <% if (row.status !== 'Active' && row.status_reason) { %>
+          <dt class="col-sm-3">Reason for status</dt>
+          <dd class="col-sm-9"><%= row.status_reason %></dd>
+          <% } %>
+          <% if (row.retention_until) { %>
+          <dt class="col-sm-3">Retention until</dt>
+          <dd class="col-sm-9"><%= formatSaDate(row.retention_until) %> <span class="text-muted small">(minimum five-year compliance retention)</span></dd>
+          <% } %>
+          <dt class="col-sm-3">Training records</dt><dd class="col-sm-9"><%= row.training_records || '—' %></dd>
+          <dt class="col-sm-3">Documents path</dt><dd class="col-sm-9"><%= row.documents_path || '—' %></dd>
+        </dl>
+      </div>
+
+      <h2 class="h5 mt-4">Compliance documents</h2>
+      <p class="text-muted small mb-3">
+        RPC and Medical certificates are tracked for expiry — items expiring within
+        <%= typeof personnelWarnDays !== 'undefined' ? personnelWarnDays : 45 %>
+        days are flagged. SA ID documents do not expire.
+      </p>
+      <% var _canEdit = currentUser && currentUser.roleName !== 'Read Only'; %>
+      <% (typeof documents !== 'undefined' ? documents : []).forEach(function (doc) { %>
+      <div class="card shadow-sm mb-3" id="doc-<%= doc.key %>">
+        <div class="card-body">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <h3 class="h6 mb-0"><%= doc.label %></h3>
+            <% if (doc.tracksExpiry && doc.expiry) {
+                 var state = doc.expiry.state;
+                 var badgeClass = state === 'expired'
+                   ? 'bg-danger'
+                   : state === 'expiring'
+                     ? 'bg-warning text-dark'
+                     : state === 'active'
+                       ? 'bg-success'
+                       : 'bg-secondary';
+                 var badgeText = state === 'none' ? 'No expiry recorded' : doc.expiry.label;
+            %>
+            <span class="badge <%= badgeClass %>" title="<%= state === 'active' ? ('Valid for ' + doc.expiry.daysUntil + ' more days') : '' %>">
+              <%= badgeText %>
+            </span>
+            <% } else if (!doc.tracksExpiry) { %>
+            <span class="badge bg-info text-dark" title="SA ID has no expiry">No expiry tracked</span>
+            <% } %>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <% if (doc.file) { %>
+              <div class="small text-muted">Uploaded file</div>
+              <div class="mb-1">
+                <a href="/personnel/<%= row.id %>/documents/<%= doc.key %>/file" target="_blank" rel="noopener">
+                  <%= doc.file.name %>
+                </a>
+              </div>
+              <div class="small text-muted">Uploaded <%= formatSaDateTime(doc.file.uploadedAt) %></div>
+              <% } else { %>
+              <div class="text-muted small">No file uploaded yet.</div>
+              <% } %>
+            </div>
+            <div class="col-md-6">
+              <% if (doc.tracksExpiry) { %>
+              <dl class="row mb-0 small">
+                <dt class="col-5">Issue date</dt>
+                <dd class="col-7"><%= formatSaDate(doc.issueDate) || '—' %></dd>
+                <dt class="col-5">Expiry date</dt>
+                <dd class="col-7"><%= formatSaDate(doc.expiryDate) || '—' %></dd>
+              </dl>
+              <% } else { %>
+              <dl class="row mb-0 small">
+                <dt class="col-5">SA ID number</dt>
+                <dd class="col-7"><%= row.id_number || '—' %></dd>
+              </dl>
+              <% } %>
+            </div>
+          </div>
+
+          <% if (_canEdit) { %>
+          <hr class="my-3" />
+          <form method="post"
+                action="/personnel/<%= row.id %>/documents/<%= doc.key %>"
+                enctype="multipart/form-data"
+                class="row g-2 align-items-end">
+            <div class="col-md-5">
+              <label class="form-label small mb-1" for="file-<%= doc.key %>">
+                <%= doc.file ? 'Replace file' : 'Upload file' %>
+              </label>
+              <input type="file" class="form-control form-control-sm" id="file-<%= doc.key %>" name="file" />
+            </div>
+            <% if (doc.tracksExpiry) { %>
+            <div class="col-md-3">
+              <label class="form-label small mb-1" for="issue-<%= doc.key %>">Issue date</label>
+              <input type="date" class="form-control form-control-sm" id="issue-<%= doc.key %>" name="issue_date" value="<%= doc.issueDate || '' %>" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small mb-1" for="expiry-<%= doc.key %>">Expiry date</label>
+              <input type="date" class="form-control form-control-sm" id="expiry-<%= doc.key %>" name="expiry_date" value="<%= doc.expiryDate || '' %>" />
+            </div>
+            <% } else { %>
+            <div class="col-md-6">
+              <label class="form-label small mb-1" for="id-<%= doc.key %>">SA ID number</label>
+              <input type="text" class="form-control form-control-sm" id="id-<%= doc.key %>" name="id_number" value="<%= row.id_number || '' %>" placeholder="13-digit SA ID" />
+            </div>
+            <% } %>
+            <div class="col-md-1">
+              <button type="submit" class="btn btn-primary btn-sm w-100">Save</button>
+            </div>
+          </form>
+          <% } %>
+        </div>
+      </div>
+      <% }) %>
+
+      <h2 class="h5 mt-4">Linked flight logs</h2>
+      <div class="table-responsive card shadow-sm">
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>Date</th><th>Aircraft</th><th>Duration</th><th>Outcome</th><th>Incident</th><th></th></tr></thead>
+          <tbody>
+            <% flights.forEach(function (f) { %>
+            <tr>
+              <td class="text-nowrap"><%= formatSaDate(f.flight_date) %></td>
+              <td><%= f.registration_number || '—' %></td>
+              <td><%= f.flight_duration %></td>
+              <td><%= f.outcome || '—' %></td>
+              <td><%= f.incident_flag ? 'Yes' : 'No' %></td>
+              <td class="text-end"><a class="btn btn-outline-secondary btn-sm" href="/flights/<%= f.id %>">View</a></td>
+            </tr>
+            <% }) %>
+            <% if (!flights.length) { %><tr><td colspan="6" class="text-muted">No linked flights.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="h5 mt-4">Linked incidents</h2>
+      <div class="table-responsive card shadow-sm">
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>Report date</th><th>Severity</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <% incidents.forEach(function (i) { %>
+            <tr>
+              <td class="text-nowrap"><%= formatSaDate(i.report_date) %></td>
+              <td><%= i.severity %></td>
+              <td><%= i.status %></td>
+              <td class="text-end"><a class="btn btn-outline-secondary btn-sm" href="/sms/<%= i.id %>">View</a></td>
+            </tr>
+            <% }) %>
+            <% if (!incidents.length) { %><tr><td colspan="4" class="text-muted">No linked incidents.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

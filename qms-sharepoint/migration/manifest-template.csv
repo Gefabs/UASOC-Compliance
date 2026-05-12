@@ -1,0 +1,4 @@
+SourcePath,TargetFolder,DocumentID,Title,DocumentType,DocVersion,QmsStatus,QmsOwnerUpn,ApproverUpn,EffectiveDate,ReviewDate,Department,ParentDocument,LegacyTag
+C:\migrate\security-manual-v2.pdf,Operations Manual,UAS-MAN-SEC-001,Security Manual,Operations Manual,2.0,Approved,gerhard@example.co.za,quality@example.co.za,2025-06-01,2026-06-01,Security,,Yes
+C:\migrate\qrg-security-001.pdf,Quick Reference Guides/Security,UAS-QRG-SEC-001,QRG — Security,Quick Reference Guide,1.0,Approved,gerhard@example.co.za,quality@example.co.za,2025-08-15,2026-08-15,Security,UAS-MAN-SEC-001,Yes
+C:\migrate\form-flight-log.docx,Forms & Records,UAS-FRM-OPS-010,Flight Log Form,Form,3.0,Approved,gerhard@example.co.za,ops@example.co.za,2026-01-10,2027-01-10,Operations,,No

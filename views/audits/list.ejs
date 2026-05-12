@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>"><%= flash.msg %></div>
+      <% } %>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Audits</h1>
+        <% if (currentUser.roleName !== 'Read Only') { %>
+        <a href="/audits/new" class="btn btn-primary">New audit</a>
+        <% } %>
+      </div>
+      <form method="get" class="row g-2 mb-3 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label small mb-0" for="q">Search</label>
+          <input class="form-control" id="q" name="q" value="<%= q %>" placeholder="Auditor, scope, findings…" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small mb-0" for="type">Type</label>
+          <select class="form-select" id="type" name="type">
+            <option value="">Any</option>
+            <% types.forEach(function (t) { %>
+            <option value="<%= t %>" <%= type === t ? 'selected' : '' %>><%= t %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small mb-0" for="status">Status</label>
+          <select class="form-select" id="status" name="status">
+            <option value="">Any</option>
+            <% statuses.forEach(function (s) { %>
+            <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-1"><button class="btn btn-outline-primary w-100">Go</button></div>
+      </form>
+      <div class="table-responsive card shadow-sm">
+        <table class="table table-sm mb-0 align-middle">
+          <thead class="table-light"><tr><th>Date</th><th>Type</th><th>Auditor</th><th>Scope</th><th>Related Doc</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <% rows.forEach(function (r) { %>
+            <tr>
+              <td class="text-nowrap"><%= formatSaDate(r.audit_date) %></td>
+              <td><%= r.audit_type %></td>
+              <td><%= r.auditor || '—' %></td>
+              <td class="small text-truncate" style="max-width: 320px"><%= r.scope || '—' %></td>
+              <td><%= r.related_doc_no || '—' %></td>
+              <td>
+                <span class="badge bg-<%= r.status === 'Closed' ? 'success' : r.status === 'In Progress' ? 'info' : 'danger' %>"><%= r.status %></span>
+              </td>
+              <td class="text-end">
+                <a class="btn btn-outline-secondary btn-sm" href="/audits/<%= r.id %>">View</a>
+                <% if (currentUser.roleName !== 'Read Only') { %>
+                <a class="btn btn-outline-primary btn-sm" href="/audits/<%= r.id %>/edit">Edit</a>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+            <% if (!rows.length) { %><tr><td colspan="7" class="text-muted">No audits.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

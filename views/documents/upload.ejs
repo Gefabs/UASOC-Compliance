@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4" style="max-width: 720px">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>">
+        <%= flash.msg %>
+      </div>
+      <% } %>
+      <h1 class="h3 mb-3"><%= title %></h1>
+      <% if (errors && errors.length) { %>
+      <div class="alert alert-danger">
+        <ul class="mb-0">
+          <% errors.forEach(function (e) { %>
+          <li><%= e.msg || e %></li>
+          <% }) %>
+        </ul>
+      </div>
+      <% } %>
+      <form
+        method="post"
+        action="/documents/upload"
+        enctype="multipart/form-data"
+        class="card card-body shadow-sm"
+      >
+        <p class="small text-muted">
+          Files are stored under <code>/uploads/controlled/&lt;Doc No&gt;/&lt;version&gt;/</code>. Existing versions are
+          never overwritten.
+        </p>
+        <div class="mb-3">
+          <label class="form-label" for="doc_no">Doc No</label>
+          <select class="form-select" id="doc_no" name="doc_no" required>
+            <option value="">Select…</option>
+            <% docOptions.forEach(function (d) { %>
+            <option value="<%= d.doc_no %>" <%= body.doc_no === d.doc_no ? 'selected' : '' %>><%= d.doc_no %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="version">Version</label>
+          <input class="form-control" id="version" name="version" required value="<%= body.version || '' %>" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="status_at_upload">Status at upload</label>
+          <select class="form-select" id="status_at_upload" name="status_at_upload" required>
+            <% ['Draft','Active','Archived','Reference'].forEach(function (s) { %>
+            <option value="<%= s %>" <%= (body.status_at_upload || 'Draft') === s ? 'selected' : '' %>><%= s %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="file">File</label>
+          <input class="form-control" id="file" name="file" type="file" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Upload</button>
+        <a href="/documents" class="btn btn-link">Cancel</a>
+      </form>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

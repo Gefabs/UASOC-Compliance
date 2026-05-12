@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>"><%= flash.msg %></div>
+      <% } %>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Personnel</h1>
+        <% if (currentUser.roleName !== 'Read Only') { %>
+        <a href="/personnel/new" class="btn btn-primary">Add personnel</a>
+        <% } %>
+      </div>
+      <form method="get" class="row g-2 mb-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label small mb-0" for="q">Search</label>
+          <input class="form-control" id="q" name="q" value="<%= q %>" placeholder="Name, employee ID, license…" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small mb-0" for="role">Role</label>
+          <select class="form-select" id="role" name="role">
+            <option value="">Any</option>
+            <% roles.forEach(function (r) { %>
+            <option value="<%= r %>" <%= role === r ? 'selected' : '' %>><%= r %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small mb-0" for="status">Status</label>
+          <select class="form-select" id="status" name="status">
+            <option value="">Any</option>
+            <% statuses.forEach(function (s) { %>
+            <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+        </div>
+      </form>
+      <div class="table-responsive card shadow-sm">
+        <table class="table table-sm mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Name</th><th>Role</th><th>License #</th>
+              <th>RPC expiry</th><th>Medical expiry</th>
+              <th>Competency</th><th>Status</th><th>Compliance</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% rows.forEach(function (r) {
+              const bClass = {
+                'expired': 'bg-danger text-white',
+                'expiring_30': 'bg-warning',
+                'expiring_60': 'bg-warning',
+                'expiring_90': 'bg-info text-white',
+                'ok': '',
+                'unknown': 'text-muted',
+              };
+            %>
+            <tr>
+              <td><%= r.full_name %></td>
+              <td><%= r.role %></td>
+              <td><%= r.license_number || '—' %></td>
+              <td class="text-nowrap <%= bClass[r.license_bucket] || '' %>">
+                <%= formatSaDate(r.license_expiry_date) || '—' %>
+                <% var _le = expiryStatus(r.license_expiry_date, 45); %>
+                <% if (_le.state === 'expired' || _le.state === 'expiring') { %>
+                <span class="acss-expiry-pill" data-state="<%= _le.state %>" title="RPC renewal alert (45-day rule)"><%= _le.label %></span>
+                <% } %>
+              </td>
+              <td class="text-nowrap <%= bClass[r.medical_bucket] || '' %>">
+                <%= formatSaDate(r.medical_expiry_date) || '—' %>
+                <% var _me = expiryStatus(r.medical_expiry_date, 45); %>
+                <% if (_me.state === 'expired' || _me.state === 'expiring') { %>
+                <span class="acss-expiry-pill" data-state="<%= _me.state %>" title="Medical renewal alert (45-day rule)"><%= _me.label %></span>
+                <% } %>
+              </td>
+              <td><span class="acss-status" data-status="<%= r.competency_status %>"><%= r.competency_status %></span></td>
+              <td>
+                <% const sb = r.status === 'Active' ? 'success' : r.status === 'Grounded' ? 'warning' : 'secondary'; %>
+                <span class="badge bg-<%= sb %>"><%= r.status %></span>
+                <% if (r.status !== 'Active' && r.status_reason) { %>
+                <div class="small text-muted mt-1" title="<%= r.status_reason %>"><%= r.status_reason.length > 60 ? r.status_reason.slice(0, 57) + '…' : r.status_reason %></div>
+                <% } %>
+              </td>
+              <td><% if (r.compliant) { %><span class="badge bg-success">Compliant</span><% } else { %><span class="badge bg-danger">Non-compliant</span><% } %></td>
+              <td class="text-end">
+                <a class="btn btn-outline-secondary btn-sm" href="/personnel/<%= r.id %>">View</a>
+                <% if (currentUser.roleName !== 'Read Only') { %>
+                <a class="btn btn-outline-primary btn-sm" href="/personnel/<%= r.id %>/edit">Edit</a>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+            <% if (!rows.length) { %>
+            <tr><td colspan="9" class="text-muted">No personnel records match.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../../partials/head') %>
+  </head>
+  <body>
+    <%- include('../../partials/nav') %>
+    <main class="container py-4" style="max-width: 800px">
+      <h1 class="h3 mb-3"><%= title %></h1>
+      <% if (typeof errors !== 'undefined' && errors && errors.length) { %>
+      <div class="alert alert-danger">
+        <ul class="mb-0">
+          <% errors.forEach(function (e) { %>
+          <li><%= e.msg || e %></li>
+          <% }) %>
+        </ul>
+      </div>
+      <% } %>
+      <form method="post" action="<%= action %>" class="card card-body shadow-sm">
+        <div class="mb-3">
+          <label class="form-label" for="doc_no">Doc No</label>
+          <input class="form-control" id="doc_no" name="doc_no" required value="<%= row.doc_no || '' %>" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="title">Title</label>
+          <input class="form-control" id="title" name="title" required value="<%= row.title || '' %>" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="document_type">Document type</label>
+          <input class="form-control" id="document_type" name="document_type" value="<%= row.document_type || '' %>" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="status">Status</label>
+          <select class="form-select" id="status" name="status" required>
+            <% ['Draft','Active','Archived','Reference'].forEach(function (s) { %>
+            <option value="<%= s %>" <%= (row.status || 'Draft') === s ? 'selected' : '' %>><%= s %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="issue_date">Issue date</label>
+            <input type="date" class="form-control" id="issue_date" name="issue_date" value="<%= row.issue_date || '' %>" />
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="review_due_date">Review due date</label>
+            <input type="date" class="form-control" id="review_due_date" name="review_due_date" value="<%= row.review_due_date || '' %>" />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="accountable_manager">Accountable Manager</label>
+          <input
+            class="form-control"
+            id="accountable_manager"
+            name="accountable_manager"
+            value="<%= row.accountable_manager || '' %>"
+          />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="notes">Notes</label>
+          <textarea class="form-control" id="notes" name="notes" rows="3"><%= row.notes || '' %></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="/registers/master" class="btn btn-link">Cancel</a>
+      </form>
+    </main>
+    <%- include('../../partials/footer') %>
+  </body>
+</html>

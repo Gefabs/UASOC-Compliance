@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../../partials/head') %>
+  </head>
+  <body>
+    <%- include('../../partials/nav') %>
+    <main class="container py-4">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>">
+        <%= flash.msg %>
+      </div>
+      <% } %>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0"><%= title %></h1>
+        <% if (currentUser.roleName !== 'Read Only') { %>
+        <a href="/registers/forms/new" class="btn btn-primary">Add form</a>
+        <% } %>
+      </div>
+      <form method="get" class="row g-2 mb-3 align-items-end">
+        <div class="col-md-5">
+          <label class="form-label small mb-0" for="q">Search</label>
+          <input class="form-control" id="q" name="q" value="<%= q %>" placeholder="Doc No, title…" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-0" for="status">Status</label>
+          <select class="form-select" id="status" name="status">
+            <option value="">Any</option>
+            <% statuses.forEach(function (s) { %>
+            <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+        </div>
+      </form>
+      <div class="table-responsive card shadow-sm">
+        <table class="table table-sm mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Doc No</th>
+              <th>Type</th>
+              <th>Reference</th>
+              <th>Title</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% rows.forEach(function (r) { %>
+            <tr>
+              <td><%= r.doc_no %></td>
+              <td><%= r.item_type %></td>
+              <td><%= r.reference || '—' %></td>
+              <td><%= r.title %></td>
+              <td><span class="acss-status" data-status="<%= r.status %>"><%= r.status %></span></td>
+              <td class="text-end">
+                <a class="btn btn-outline-secondary btn-sm" href="/registers/forms/<%= r.id %>">View</a>
+                <% if (currentUser.roleName !== 'Read Only') { %>
+                <a class="btn btn-outline-primary btn-sm" href="/registers/forms/<%= r.id %>/edit">Edit</a>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+            <% if (!rows.length) { %>
+            <tr>
+              <td colspan="6" class="text-muted">No rows match.</td>
+            </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <%- include('../../partials/footer') %>
+  </body>
+</html>

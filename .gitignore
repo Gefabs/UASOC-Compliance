@@ -1,0 +1,8 @@
+node_modules/
+.env
+data/*.db
+data/*.db-journal
+uploads/controlled/*
+!uploads/controlled/.gitkeep
+logs/
+.DS_Store

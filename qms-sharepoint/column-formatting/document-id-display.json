@@ -1,0 +1,34 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/sp/v2/column-formatting.schema.json",
+  "elmType": "div",
+  "style": {
+    "display": "flex",
+    "flex-direction": "column",
+    "min-width": "240px"
+  },
+  "children": [
+    {
+      "elmType": "a",
+      "txtContent": "@currentField",
+      "attributes": {
+        "href": "='/_layouts/15/Doc.aspx?sourcedoc=' + [$UniqueId] + '&action=default'",
+        "target": "_self",
+        "class": "sp-row-link"
+      },
+      "style": {
+        "font-weight": "600"
+      }
+    },
+    {
+      "elmType": "div",
+      "style": {
+        "font-size": "11px",
+        "color": "#666",
+        "margin-top": "2px",
+        "letter-spacing": "0.04em",
+        "text-transform": "uppercase"
+      },
+      "txtContent": "=if([$DocumentID] != '' && [$DocVersion] != '', [$DocumentID] + ' | v' + [$DocVersion], if([$DocumentID] != '', [$DocumentID], if([$DocVersion] != '', 'v' + [$DocVersion], '')))"
+    }
+  ]
+}

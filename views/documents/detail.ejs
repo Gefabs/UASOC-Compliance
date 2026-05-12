@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>">
+        <%= flash.msg %>
+      </div>
+      <% } %>
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0"><%= title %></h1>
+        <div class="d-flex gap-2">
+          <% if (latestApproved) { %>
+          <a class="btn btn-outline-primary btn-sm"
+             href="/documents/preview/<%= latestApproved.id %>">
+            View current file
+          </a>
+          <a class="btn btn-outline-primary btn-sm"
+             href="/documents/download/latest/<%= encodeURIComponent(docNo) %>">
+            Download current file
+          </a>
+          <% } else { %>
+          <span class="btn btn-outline-secondary btn-sm disabled" aria-disabled="true">No approved file</span>
+          <% } %>
+          <% if (currentUser.roleName !== 'Read Only') { %>
+          <a class="btn btn-primary btn-sm" href="/documents/upload">Upload new version</a>
+          <% } %>
+          <a class="btn btn-secondary btn-sm" href="/documents">Back</a>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-sm-3">Doc No</dt>
+            <dd class="col-sm-9"><%= docNo %></dd>
+
+            <dt class="col-sm-3">Document name</dt>
+            <dd class="col-sm-9">
+              <% if (parent) { %>
+                <a href="<%= parent.url %>"><%= parent.title %></a>
+                <span class="small text-muted">— <%= parent.register %><% if (parent.document_type) { %> · <%= parent.document_type %><% } %></span>
+              <% } else { %>
+                <span class="text-muted">No register entry found for this Doc No.</span>
+              <% } %>
+            </dd>
+
+            <dt class="col-sm-3">Latest version</dt>
+            <dd class="col-sm-9">
+              <% if (files.length) { %>
+                <%= files[0].version %>
+                <span class="small text-muted">(uploaded <%= formatSaDateTime(files[0].created_at) %>)</span>
+              <% } else { %>
+                <span class="text-muted">No files uploaded yet.</span>
+              <% } %>
+            </dd>
+
+            <dt class="col-sm-3">Issue / effective date</dt>
+            <dd class="col-sm-9"><%= parent && parent.issue_date ? formatSaDate(parent.issue_date) : '—' %></dd>
+
+            <dt class="col-sm-3">Register status</dt>
+            <dd class="col-sm-9">
+              <% if (parent) { %>
+                <span class="badge bg-<%= parent.status === 'Active' ? 'success' : parent.status === 'Archived' ? 'secondary' : parent.status === 'Reference' ? 'info' : 'warning' %>">
+                  <%= parent.status %>
+                </span>
+              <% } else { %>—<% } %>
+            </dd>
+
+            <dt class="col-sm-3">Approval status</dt>
+            <dd class="col-sm-9">
+              <% if (latestApproved) { %>
+                <span class="badge bg-success">Approved</span>
+                <span class="small text-muted">v<%= latestApproved.version %></span>
+              <% } else if (files.length) { %>
+                <span class="badge bg-warning text-dark">Pending approval</span>
+              <% } else { %>
+                <span class="badge bg-secondary">Draft</span>
+              <% } %>
+            </dd>
+
+            <dt class="col-sm-3">Approval authority</dt>
+            <dd class="col-sm-9">
+              <% if (latestApproved && latestApproved.approved_by_username) { %>
+                <%= latestApproved.approved_by_username %>
+                <span class="small text-muted">on <%= formatSaDateTime(latestApproved.approved_at) %></span>
+              <% } else { %>—<% } %>
+            </dd>
+
+            <dt class="col-sm-3">Current file</dt>
+            <dd class="col-sm-9">
+              <% if (latestApproved) { %>
+                <a href="/documents/download/<%= latestApproved.id %>"><%= latestApproved.original_filename %></a>
+                <span class="small text-muted">· v<%= latestApproved.version %></span>
+              <% } else if (files.length) { %>
+                <span class="text-muted">Latest upload not yet approved.</span>
+              <% } else { %>—<% } %>
+            </dd>
+          </dl>
+        </div>
+      </div>
+
+      <h2 class="h5 mt-4">File versions</h2>
+      <div class="table-responsive card shadow-sm mb-4">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Version</th>
+              <th>Filename</th>
+              <th>Status at upload</th>
+              <th>Approval</th>
+              <th>Uploaded by</th>
+              <th>Uploaded</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% files.forEach(function (f) {
+                 const isApproved = !!f.approved_at;
+                 const isDraftLike = !isApproved;
+            %>
+            <tr>
+              <td><%= f.version %></td>
+              <td><%= f.original_filename %></td>
+              <td><% if (f.status_at_upload) { %><span class="acss-status" data-status="<%= f.status_at_upload %>"><%= f.status_at_upload %></span><% } else { %>—<% } %></td>
+              <td>
+                <% if (isApproved) { %>
+                  <span class="badge bg-success">Approved</span>
+                  <div class="small text-muted">
+                    <%= f.approved_by_username || '—' %> ·
+                    <%= formatSaDateTime(f.approved_at) %>
+                  </div>
+                <% } else { %>
+                  <span class="badge bg-warning text-dark">Pending approval</span>
+                <% } %>
+              </td>
+              <td><%= f.uploaded_by_username || '—' %></td>
+              <td class="text-nowrap"><%= formatSaDateTime(f.created_at) %></td>
+              <td class="text-end">
+                <a class="btn btn-outline-primary btn-sm" href="/documents/preview/<%= f.id %>">View</a>
+                <a class="btn btn-outline-secondary btn-sm" href="/documents/download/<%= f.id %>">Download</a>
+                <% if (canApprove && currentUser.roleName !== 'Read Only') { %>
+                  <% if (isDraftLike) { %>
+                  <form method="post" action="/documents/files/<%= f.id %>/approve" class="d-inline">
+                    <button class="btn btn-outline-success btn-sm" type="submit">Approve</button>
+                  </form>
+                  <% } else { %>
+                  <form method="post" action="/documents/files/<%= f.id %>/reject" class="d-inline"
+                        onsubmit="return confirm('Return this version to Draft? This clears the approval.');">
+                    <button class="btn btn-outline-warning btn-sm" type="submit">Return to Draft</button>
+                  </form>
+                  <% } %>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+            <% if (!files.length) { %>
+            <tr>
+              <td colspan="7" class="text-muted">No file versions uploaded yet.</td>
+            </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="h5">Revision history</h2>
+      <div class="table-responsive card shadow-sm">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Revision</th>
+              <th>Revision date</th>
+              <th>Status</th>
+              <th>Approved by</th>
+              <th>Change summary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% revisions.forEach(function (r) { %>
+            <tr>
+              <td><%= r.revision_no %></td>
+              <td class="text-nowrap"><%= formatSaDate(r.revision_date) || '—' %></td>
+              <td><span class="acss-status" data-status="<%= r.status %>"><%= r.status %></span></td>
+              <td><%= r.approved_by_username || '—' %></td>
+              <td class="small"><%= r.change_summary || '—' %></td>
+            </tr>
+            <% }) %>
+            <% if (!revisions.length) { %>
+            <tr>
+              <td colspan="5" class="text-muted">No revision-control entries for this Doc No.</td>
+            </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

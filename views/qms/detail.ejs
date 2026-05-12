@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>"><%= flash.msg %></div>
+      <% } %>
+
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h1 class="h3 mb-0">
+          <%= row.document_id %> <span class="text-muted">| v<%= row.version %></span>
+        </h1>
+        <a href="/qms" class="btn btn-secondary btn-sm">Back</a>
+      </div>
+
+      <% if (row.legacy_tag) { %>
+      <div class="alert alert-warning py-2 small">
+        Legacy RPAS terminology retained. Aligned to UAS framework.
+      </div>
+      <% } %>
+
+      <div class="card shadow-sm p-3 mb-3">
+        <%
+          var sb = row.status === 'Approved' ? 'success'
+            : row.status === 'Pending Approval' ? 'warning'
+            : row.status === 'Obsolete' ? 'secondary'
+            : 'info';
+        %>
+        <div class="mb-2">
+          <span class="badge bg-<%= sb %>"><%= row.status %></span>
+          <% if (row.approved_at) { %>
+          <span class="text-muted small ms-2">Approved <%= formatSaDateTime(row.approved_at) %></span>
+          <% } %>
+        </div>
+        <dl class="row mb-0">
+          <dt class="col-sm-3">Title</dt><dd class="col-sm-9"><%= row.title %></dd>
+          <dt class="col-sm-3">Type</dt><dd class="col-sm-9"><%= row.document_type %></dd>
+          <dt class="col-sm-3">Owner</dt><dd class="col-sm-9"><%= row.owner || '—' %></dd>
+          <dt class="col-sm-3">Approver</dt><dd class="col-sm-9"><%= row.approver || '—' %></dd>
+          <dt class="col-sm-3">Effective date</dt><dd class="col-sm-9"><%= formatSaDate(row.effective_date) || '—' %></dd>
+          <dt class="col-sm-3">Review date</dt><dd class="col-sm-9"><%= formatSaDate(row.review_date) || '—' %></dd>
+          <dt class="col-sm-3">Department</dt><dd class="col-sm-9"><%= row.department || '—' %></dd>
+          <% if (row.parent_document) { %>
+          <dt class="col-sm-3">Parent document</dt><dd class="col-sm-9"><%= row.parent_document %></dd>
+          <% } %>
+          <dt class="col-sm-3">File</dt>
+          <dd class="col-sm-9">
+            <% if (row.file_path) { %>
+            <a href="/qms/<%= row.id %>/file" target="_blank" rel="noopener"><%= row.original_filename || 'View file' %></a>
+            <% } else { %>
+            <span class="text-muted">No file attached</span>
+            <% } %>
+          </dd>
+          <% if (row.notes) { %>
+          <dt class="col-sm-3">Notes</dt><dd class="col-sm-9"><%= row.notes %></dd>
+          <% } %>
+          <dt class="col-sm-3">Created</dt><dd class="col-sm-9"><%= formatSaDateTime(row.created_at) %></dd>
+          <dt class="col-sm-3">Updated</dt><dd class="col-sm-9"><%= formatSaDateTime(row.updated_at) %></dd>
+        </dl>
+      </div>
+
+      <% if (canEdit) { %>
+      <div class="card shadow-sm p-3 mb-3">
+        <h2 class="h6 text-uppercase mb-2">Workflow</h2>
+        <div class="d-flex flex-wrap gap-2">
+          <% if (row.status === 'Draft') { %>
+          <form method="post" action="/qms/<%= row.id %>/submit" class="d-inline">
+            <button type="submit" class="btn btn-primary btn-sm">Submit for Approval</button>
+          </form>
+          <% } %>
+          <% if (canApprove && (row.status === 'Pending Approval' || row.status === 'Draft')) { %>
+          <form method="post" action="/qms/<%= row.id %>/approve" class="d-inline"
+                onsubmit="return confirm('Approve <%= row.document_id %> v<%= row.version %>? Any prior Approved version will become Obsolete.');">
+            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+          </form>
+          <% } %>
+          <% if (canApprove && row.status === 'Pending Approval') { %>
+          <form method="post" action="/qms/<%= row.id %>/reject" class="d-inline-flex gap-2 align-items-center">
+            <input type="text" name="reason" class="form-control form-control-sm" placeholder="Reason (optional)" style="max-width: 280px" />
+            <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+          </form>
+          <% } %>
+          <% if (canApprove && row.status !== 'Obsolete') { %>
+          <form method="post" action="/qms/<%= row.id %>/obsolete" class="d-inline-flex gap-2 align-items-center"
+                onsubmit="return confirm('Mark <%= row.document_id %> v<%= row.version %> Obsolete?');">
+            <input type="text" name="reason" class="form-control form-control-sm" placeholder="Reason (optional)" style="max-width: 280px" />
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Mark Obsolete</button>
+          </form>
+          <% } %>
+          <a href="/qms/<%= row.id %>/new-version" class="btn btn-outline-primary btn-sm">Create new version</a>
+        </div>
+        <% if (!canApprove) { %>
+        <div class="form-text mt-2">Approve / reject / obsolete require approver role (Admin, Quality Manager, Accountable Manager).</div>
+        <% } %>
+      </div>
+      <% } %>
+
+      <h2 class="h6 text-uppercase mt-4">Version history</h2>
+      <div class="table-responsive card shadow-sm mb-3">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr><th>Version</th><th>Status</th><th>Approved at</th><th>Created</th><th></th></tr>
+          </thead>
+          <tbody>
+            <% history.forEach(function (h) { %>
+            <tr<%= h.id === row.id ? ' class="table-active"' : '' %>>
+              <td><%= h.version %></td>
+              <td><%= h.status %></td>
+              <td class="text-nowrap"><%= h.approved_at ? formatSaDateTime(h.approved_at) : '—' %></td>
+              <td class="text-nowrap"><%= formatSaDateTime(h.created_at) %></td>
+              <td class="text-end"><a class="btn btn-outline-secondary btn-sm" href="/qms/<%= h.id %>">Open</a></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="h6 text-uppercase mt-4">Audit trail</h2>
+      <div class="table-responsive card shadow-sm">
+        <table class="table table-sm mb-0">
+          <thead class="table-light">
+            <tr><th>When</th><th>User</th><th>Action</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            <% auditTrail.forEach(function (a) { %>
+            <tr>
+              <td class="text-nowrap"><%= formatSaDateTime(a.occurred_at) %></td>
+              <td><%= a.username || '—' %></td>
+              <td><%= a.action %></td>
+              <td class="small text-break"><%= (typeof formatAuditDetails === 'function') ? formatAuditDetails(a.details, 'qms_document', a.action) : (a.details || '—') %></td>
+            </tr>
+            <% }) %>
+            <% if (!auditTrail.length) { %>
+            <tr><td colspan="4" class="text-muted">No audit entries yet.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

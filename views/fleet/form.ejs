@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4" style="max-width: 800px">
+      <h1 class="h3 mb-3"><%= title %></h1>
+      <% if (typeof errors !== 'undefined' && errors && errors.length) { %>
+      <div class="alert alert-danger"><ul class="mb-0"><% errors.forEach(function (e) { %><li><%= e.msg || e %></li><% }) %></ul></div>
+      <% } %>
+      <form method="post" action="<%= action %>" class="card card-body shadow-sm">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="registration_number">Registration number</label>
+            <input class="form-control" id="registration_number" name="registration_number" required value="<%= row.registration_number || '' %>" />
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="serial_number">Serial number</label>
+            <input class="form-control" id="serial_number" name="serial_number" value="<%= row.serial_number || '' %>" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="make_model">Make / model</label>
+            <input class="form-control" id="make_model" name="make_model" value="<%= row.make_model || '' %>" />
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="category">Category</label>
+            <input class="form-control" id="category" name="category" value="<%= row.category || '' %>" placeholder="Multirotor, fixed wing…" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status" required>
+              <% statuses.forEach(function (s) { %>
+              <option value="<%= s %>" <%= (row.status || 'Active') === s ? 'selected' : '' %>><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="total_flight_hours">Total flight hours</label>
+            <input class="form-control" id="total_flight_hours" name="total_flight_hours" type="number" step="0.01" min="0" value="<%= row.total_flight_hours != null ? row.total_flight_hours : 0 %>" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="last_service_date">Last service</label>
+            <input type="date" class="form-control" id="last_service_date" name="last_service_date" value="<%= row.last_service_date || '' %>" />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="next_service_due">Next service due</label>
+          <input type="date" class="form-control" id="next_service_due" name="next_service_due" value="<%= row.next_service_due || '' %>" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="notes">Notes</label>
+          <textarea class="form-control" id="notes" name="notes" rows="3"><%= row.notes || '' %></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="/fleet" class="btn btn-link">Cancel</a>
+      </form>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>"><%= flash.msg %></div>
+      <% } %>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">RPAS Fleet</h1>
+        <% if (currentUser.roleName !== 'Read Only') { %>
+        <a href="/fleet/new" class="btn btn-primary">Add aircraft</a>
+        <% } %>
+      </div>
+      <form method="get" class="row g-2 mb-3 align-items-end">
+        <div class="col-md-6">
+          <label class="form-label small mb-0" for="q">Search</label>
+          <input class="form-control" id="q" name="q" value="<%= q %>" placeholder="Registration, model…" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small mb-0" for="status">Status</label>
+          <select class="form-select" id="status" name="status">
+            <option value="">Any</option>
+            <% statuses.forEach(function (s) { %>
+            <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filter</button></div>
+      </form>
+      <div class="table-responsive card shadow-sm">
+        <table class="table table-sm mb-0 align-middle">
+          <thead class="table-light"><tr><th>Registration</th><th>Make / model</th><th>Category</th><th>Status</th><th>Total hrs</th><th>Next service</th><th></th></tr></thead>
+          <tbody>
+            <% rows.forEach(function (r) { %>
+            <tr>
+              <td><%= r.registration_number %></td>
+              <td><%= r.make_model || '—' %></td>
+              <td><%= r.category || '—' %></td>
+              <td>
+                <% const fb = r.status === 'Active' ? 'success' : r.status === 'Suspended' ? 'warning' : 'secondary'; %>
+                <span class="badge bg-<%= fb %>"><%= r.status %></span>
+              </td>
+              <td><%= Number(r.total_flight_hours || 0).toFixed(2) %></td>
+              <td class="text-nowrap">
+                <%= formatSaDate(r.next_service_due) || '—' %>
+                <% var _se = expiryStatus(r.next_service_due); %>
+                <% if (_se.state === 'expired' || _se.state === 'expiring') { %>
+                <span class="acss-expiry-pill" data-state="<%= _se.state %>" title="Service / renewal alert"><%= _se.label %></span>
+                <% } %>
+              </td>
+              <td class="text-end">
+                <a class="btn btn-outline-secondary btn-sm" href="/fleet/<%= r.id %>">View</a>
+                <% if (currentUser.roleName !== 'Read Only') { %>
+                <a class="btn btn-outline-primary btn-sm" href="/fleet/<%= r.id %>/edit">Edit</a>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+            <% if (!rows.length) { %><tr><td colspan="7" class="text-muted">No aircraft.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

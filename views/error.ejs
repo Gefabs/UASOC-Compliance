@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('partials/head') %>
+  </head>
+  <body>
+    <%- include('partials/nav') %>
+    <main class="container py-4" style="max-width: 720px">
+      <div class="card">
+        <div class="card-body p-4">
+          <h1 class="h4 mb-3"><%= typeof title !== 'undefined' ? title : 'Error' %></h1>
+          <p class="text-muted mb-4"><%= message %></p>
+          <a href="/dashboard" class="btn btn-primary">Back to dashboard</a>
+        </div>
+      </div>
+    </main>
+    <%- include('partials/footer') %>
+  </body>
+</html>

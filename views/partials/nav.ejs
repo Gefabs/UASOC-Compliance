@@ -1,0 +1,83 @@
+<% if (typeof currentUser !== 'undefined' && currentUser) { %>
+<nav class="navbar navbar-expand-lg navbar-dark acss-topbar" data-acss-qms-control>
+  <div class="container-fluid px-3 px-lg-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 w-100 acss-topbar-rail">
+      <a class="navbar-brand acss-brand p-0 me-0" href="/dashboard">
+        <span class="acss-logo-tile" aria-hidden="false">
+          <img
+            src="/img/forum-sekuriteit.png"
+            alt="Forum Sekuriteit"
+            class="acss-logo-shield"
+            width="48"
+            height="48"
+          />
+        </span>
+      </a>
+      <div class="flex-grow-1 text-center px-2 acss-nav-headblock order-2 order-lg-2">
+        <div class="acss-nav-system">ACSS Sentinel</div>
+        <div class="acss-nav-developed d-none d-sm-block">
+          Developed for Forum Sekuriteit Dienste (Pty) Ltd
+        </div>
+        <div class="acss-nav-developed d-sm-none">Forum Sekuriteit Dienste</div>
+      </div>
+      <div class="d-flex align-items-center gap-2 ms-auto order-3 acss-topbar-actions">
+        <a href="/documents/upload" class="btn btn-primary btn-sm d-none d-md-inline-flex">Upload document</a>
+        <a href="/flights/new" class="btn btn-primary btn-sm d-none d-md-inline-flex">Log flight</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navMain"
+          aria-controls="navMain"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+    </div>
+    <div class="collapse navbar-collapse acss-nav-collapse-line" id="navMain">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 pt-lg-1">
+        <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Documents</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/registers/master">Master Register</a></li>
+            <li><a class="dropdown-item" href="/registers/sop">SOP Register</a></li>
+            <li><a class="dropdown-item" href="/registers/revision">Revision Control</a></li>
+            <li><a class="dropdown-item" href="/registers/distribution">Distribution Register</a></li>
+            <li><a class="dropdown-item" href="/registers/forms">Forms &amp; Appendices</a></li>
+            <li><hr class="dropdown-divider" /></li>
+            <li><a class="dropdown-item" href="/documents">Document Library</a></li>
+            <li><a class="dropdown-item" href="/qms">QMS Documents</a></li>
+          </ul>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="/personnel">Personnel</a></li>
+        <li class="nav-item"><a class="nav-link" href="/fleet">Fleet</a></li>
+        <li class="nav-item"><a class="nav-link" href="/flights">Flights</a></li>
+        <li class="nav-item"><a class="nav-link" href="/sms">SMS</a></li>
+        <li class="nav-item"><a class="nav-link" href="/audits">Audits</a></li>
+        <li class="nav-item"><a class="nav-link" href="/audit">Audit Log</a></li>
+      </ul>
+      <div class="d-flex d-md-none gap-2 mb-3">
+        <a href="/documents/upload" class="btn btn-primary btn-sm flex-grow-1">Upload document</a>
+        <a href="/flights/new" class="btn btn-primary btn-sm flex-grow-1">Log flight</a>
+      </div>
+      <div class="d-flex align-items-center gap-2 ms-lg-auto pb-2 pb-lg-0">
+        <span class="acss-user-pill">
+          <span><%= currentUser.username %></span>
+          <span class="text-muted">·</span>
+          <span><%= currentUser.roleName %></span>
+        </span>
+        <form method="post" action="/logout" class="d-inline">
+          <button type="submit" class="btn btn-outline-light btn-sm">Sign out</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</nav>
+<div class="acss-qms-control-statement">
+  The system is the official UAS QMS. All documents are controlled electronically.
+  Printed copies are uncontrolled.
+</div>
+<% } %>

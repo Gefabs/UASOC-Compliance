@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4" style="max-width: 820px">
+      <h1 class="h3 mb-3"><%= title %></h1>
+      <% if (typeof errors !== 'undefined' && errors && errors.length) { %>
+      <div class="alert alert-danger"><ul class="mb-0"><% errors.forEach(function (e) { %><li><%= e.msg || e %></li><% }) %></ul></div>
+      <% } %>
+      <form method="post" action="<%= action %>" class="card card-body shadow-sm">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="audit_type">Type</label>
+            <select class="form-select" id="audit_type" name="audit_type" required>
+              <% types.forEach(function (t) { %>
+              <option value="<%= t %>" <%= (row.audit_type || 'Internal') === t ? 'selected' : '' %>><%= t %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="audit_date">Audit date</label>
+            <input type="date" class="form-control" id="audit_date" name="audit_date" value="<%= row.audit_date || '' %>" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status" required>
+              <% statuses.forEach(function (s) { %>
+              <option value="<%= s %>" <%= (row.status || 'Open') === s ? 'selected' : '' %>><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="auditor">Auditor</label>
+          <input class="form-control" id="auditor" name="auditor" value="<%= row.auditor || '' %>" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="scope">Scope</label>
+          <textarea class="form-control" id="scope" name="scope" rows="2"><%= row.scope || '' %></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="findings_summary">Findings summary</label>
+          <textarea class="form-control" id="findings_summary" name="findings_summary" rows="3"><%= row.findings_summary || '' %></textarea>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="related_doc_no">Related Doc No (optional)</label>
+            <select class="form-select" id="related_doc_no" name="related_doc_no">
+              <option value="">—</option>
+              <% docOptions.forEach(function (d) { %>
+              <option value="<%= d.doc_no %>" <%= (row.related_doc_no || '') === d.doc_no ? 'selected' : '' %>><%= d.doc_no %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="closure_date">Closure date</label>
+            <input type="date" class="form-control" id="closure_date" name="closure_date" value="<%= row.closure_date || '' %>" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="/audits" class="btn btn-link">Cancel</a>
+      </form>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

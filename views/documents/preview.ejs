@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h1 class="h3 mb-0"><%= title %></h1>
+        <div class="d-flex gap-2 flex-wrap">
+          <a class="btn btn-outline-secondary btn-sm" href="/documents/<%= encodeURIComponent(docNo) %>">Document detail</a>
+          <a class="btn btn-outline-primary btn-sm" href="/documents/download/<%= row.id %>">Download</a>
+        </div>
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-body py-3">
+          <div class="row g-2 small text-muted">
+            <div class="col-md-4"><strong class="text-secondary">Doc No</strong> <%= docNo %></div>
+            <div class="col-md-4"><strong class="text-secondary">Version</strong> <%= row.version %></div>
+            <div class="col-md-4"><strong class="text-secondary">File</strong> <%= row.original_filename %></div>
+          </div>
+        </div>
+      </div>
+
+      <% if (kind === 'pdf') { %>
+      <div class="card overflow-hidden" style="min-height: 72vh">
+        <iframe
+          title="PDF preview"
+          src="/documents/inline/<%= row.id %>"
+          class="w-100 border-0"
+          style="min-height: 72vh; background: #1a1a1a"
+        ></iframe>
+      </div>
+      <% } else if (kind === 'image') { %>
+      <div class="card p-3 text-center">
+        <img
+          src="/documents/inline/<%= row.id %>"
+          alt="<%= row.original_filename %>"
+          class="img-fluid rounded"
+          style="max-height: 85vh"
+        />
+      </div>
+      <% } else if (kind === 'text' && textContent != null) { %>
+      <div class="card">
+        <pre class="mb-0 p-3 small text-start" style="max-height: 75vh; overflow: auto; white-space: pre-wrap"><%= textContent %></pre>
+      </div>
+      <% } else { %>
+      <div class="alert alert-info mb-0">
+        In-browser preview is not available for this file type. Use <strong>Download</strong> to open the file locally.
+      </div>
+      <% } %>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

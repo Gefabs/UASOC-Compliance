@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>"><%= flash.msg %></div>
+      <% } %>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0"><%= title %></h1>
+        <div class="d-flex gap-2">
+          <% if (currentUser.roleName !== 'Read Only') { %>
+          <a class="btn btn-outline-primary btn-sm" href="/fleet/<%= row.id %>/edit">Edit</a>
+          <% if (row.status === 'Active') { %>
+          <form method="post" action="/fleet/<%= row.id %>/delete" onsubmit="return confirm('Permanently delete this Active aircraft record?');">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+          </form>
+          <% } %>
+          <% } %>
+          <a href="/fleet" class="btn btn-secondary btn-sm">Back</a>
+        </div>
+      </div>
+      <dl class="row card shadow-sm p-3">
+        <dt class="col-sm-3">Registration</dt><dd class="col-sm-9"><%= row.registration_number %></dd>
+        <dt class="col-sm-3">Serial</dt><dd class="col-sm-9"><%= row.serial_number || '—' %></dd>
+        <dt class="col-sm-3">Make / model</dt><dd class="col-sm-9"><%= row.make_model || '—' %></dd>
+        <dt class="col-sm-3">Category</dt><dd class="col-sm-9"><%= row.category || '—' %></dd>
+        <dt class="col-sm-3">Operational status</dt>
+        <dd class="col-sm-9">
+          <% const fs = row.status === 'Active' ? 'success' : row.status === 'Suspended' ? 'warning' : 'secondary'; %>
+          <span class="badge bg-<%= fs %>"><%= row.status %></span>
+        </dd>
+        <% if (row.retention_until) { %>
+        <dt class="col-sm-3">Retention until</dt>
+        <dd class="col-sm-9"><%= formatSaDate(row.retention_until) %> <span class="text-muted small">(minimum five-year compliance retention)</span></dd>
+        <% } %>
+        <dt class="col-sm-3">Total flight hours</dt><dd class="col-sm-9"><%= Number(row.total_flight_hours || 0).toFixed(2) %></dd>
+        <dt class="col-sm-3">Last service</dt><dd class="col-sm-9"><%= formatSaDate(row.last_service_date) || '—' %></dd>
+        <dt class="col-sm-3">Next service due</dt>
+        <dd class="col-sm-9">
+          <%= formatSaDate(row.next_service_due) || '—' %>
+          <% var _se = expiryStatus(row.next_service_due); %>
+          <% if (_se.state === 'expired' || _se.state === 'expiring') { %>
+          <span class="acss-expiry-pill" data-state="<%= _se.state %>" title="Service / renewal alert"><%= _se.label %></span>
+          <% } else if (_se.state === 'active') { %>
+          <span class="acss-expiry-pill" data-state="active" title="Due in <%= _se.daysUntil %> days"><%= _se.label %></span>
+          <% } %>
+        </dd>
+        <dt class="col-sm-3">Notes</dt><dd class="col-sm-9"><%= row.notes || '—' %></dd>
+      </dl>
+
+      <h2 class="h5 mt-4">Recent flights</h2>
+      <div class="table-responsive card shadow-sm">
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>Date</th><th>Pilot</th><th>Duration</th><th>Outcome</th><th>Incident</th><th></th></tr></thead>
+          <tbody>
+            <% flights.forEach(function (f) { %>
+            <tr>
+              <td class="text-nowrap"><%= formatSaDate(f.flight_date) %></td>
+              <td><%= f.pilot_name || '—' %></td>
+              <td><%= f.flight_duration %></td>
+              <td><%= f.outcome || '—' %></td>
+              <td><%= f.incident_flag ? 'Yes' : 'No' %></td>
+              <td class="text-end"><a class="btn btn-outline-secondary btn-sm" href="/flights/<%= f.id %>">View</a></td>
+            </tr>
+            <% }) %>
+            <% if (!flights.length) { %><tr><td colspan="6" class="text-muted">No flights yet.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

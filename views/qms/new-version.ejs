@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4" style="max-width: 720px">
+      <h1 class="h3 mb-3"><%= title %></h1>
+      <p class="text-muted small">
+        Creating a new <strong>Draft</strong> version of <strong><%= row.document_id %></strong>.
+        Previous version <strong>v<%= row.version %></strong> remains in the database.
+        Version numbers are entered manually.
+      </p>
+
+      <% if (errors && errors.length) { %>
+      <div class="alert alert-danger">
+        <ul class="mb-0"><% errors.forEach(function (e) { %><li><%= e.msg || e %></li><% }) %></ul>
+      </div>
+      <% } %>
+
+      <form method="post" action="/qms/<%= row.id %>/new-version" class="card card-body shadow-sm" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label class="form-label" for="version">New version (manual)</label>
+          <input class="form-control" id="version" name="version" required
+                 placeholder="e.g. <%= row.version %>.1 or 2.0"
+                 value="<%= inputs.version %>" />
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="effective_date">Effective date</label>
+            <input type="date" class="form-control" id="effective_date" name="effective_date" value="<%= inputs.effective_date %>" />
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="review_date">Review date</label>
+            <input type="date" class="form-control" id="review_date" name="review_date" value="<%= inputs.review_date %>" />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="file">File (optional — leave blank to inherit no file)</label>
+          <input class="form-control" id="file" name="file" type="file" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="notes">Notes</label>
+          <textarea class="form-control" id="notes" name="notes" rows="2"><%= inputs.notes %></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Create new Draft</button>
+        <a href="/qms/<%= row.id %>" class="btn btn-link">Cancel</a>
+      </form>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4">
+      <% if (typeof flash !== 'undefined' && flash && flash.msg) { %>
+      <div class="alert alert-<%= flash.type === 'success' ? 'success' : 'danger' %>"><%= flash.msg %></div>
+      <% } %>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Flight logs</h1>
+        <% if (currentUser.roleName !== 'Read Only') { %>
+        <a href="/flights/new" class="btn btn-primary">Log flight</a>
+        <% } %>
+      </div>
+      <form method="get" class="row g-2 mb-3 align-items-end">
+        <div class="col-md-6">
+          <label class="form-label small mb-0" for="q">Search</label>
+          <input class="form-control" id="q" name="q" value="<%= q %>" placeholder="Pilot, aircraft, mission, location…" />
+        </div>
+        <div class="col-md-3">
+          <div class="form-check mt-4">
+            <input class="form-check-input" type="checkbox" id="incidents" name="incidents" value="1" <%= onlyIncidents ? 'checked' : '' %> />
+            <label class="form-check-label" for="incidents">Only incidents</label>
+          </div>
+        </div>
+        <div class="col-md-3"><button class="btn btn-outline-primary w-100">Filter</button></div>
+      </form>
+      <div class="table-responsive card shadow-sm">
+        <table class="table table-sm mb-0 align-middle">
+          <thead class="table-light"><tr><th>Date</th><th>Pilot</th><th>Aircraft</th><th>Location</th><th>Duration</th><th>Outcome</th><th>Incident</th><th></th></tr></thead>
+          <tbody>
+            <% rows.forEach(function (r) { %>
+            <tr>
+              <td class="text-nowrap"><%= formatSaDate(r.flight_date) %></td>
+              <td><%= r.pilot_name || '—' %></td>
+              <td><%= r.registration_number || '—' %></td>
+              <td><%= r.location || '—' %></td>
+              <td><%= r.flight_duration %></td>
+              <td><%= r.outcome || '—' %></td>
+              <td><% if (r.incident_flag) { %><span class="badge bg-danger">Yes</span><% } else { %><span class="badge bg-secondary">No</span><% } %></td>
+              <td class="text-end">
+                <a class="btn btn-outline-secondary btn-sm" href="/flights/<%= r.id %>">View</a>
+                <% if (currentUser.roleName !== 'Read Only') { %>
+                <a class="btn btn-outline-primary btn-sm" href="/flights/<%= r.id %>/edit">Edit</a>
+                <% } %>
+              </td>
+            </tr>
+            <% }) %>
+            <% if (!rows.length) { %><tr><td colspan="8" class="text-muted">No flights logged.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

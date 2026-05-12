@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4" style="max-width: 820px">
+      <h1 class="h3 mb-3"><%= title %></h1>
+      <% if (typeof errors !== 'undefined' && errors && errors.length) { %>
+      <div class="alert alert-danger"><ul class="mb-0"><% errors.forEach(function (e) { %><li><%= e.msg || e %></li><% }) %></ul></div>
+      <% } %>
+      <form method="post" action="<%= action %>" class="card card-body shadow-sm">
+        <div class="row">
+          <div class="col-md-8 mb-3">
+            <label class="form-label" for="full_name">Full name</label>
+            <input class="form-control" id="full_name" name="full_name" required value="<%= row.full_name || '' %>" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="role">Role</label>
+            <select class="form-select" id="role" name="role" required>
+              <% roles.forEach(function (r) { %>
+              <option value="<%= r %>" <%= (row.role || '') === r ? 'selected' : '' %>><%= r %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="employee_id">Employee ID</label>
+            <input class="form-control" id="employee_id" name="employee_id" value="<%= row.employee_id || '' %>" />
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="id_number">ID number</label>
+            <input class="form-control" id="id_number" name="id_number" value="<%= row.id_number || '' %>" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="license_type">License type</label>
+            <input class="form-control" id="license_type" name="license_type" value="<%= row.license_type || '' %>" placeholder="RPL, etc." />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="license_number">License number</label>
+            <input class="form-control" id="license_number" name="license_number" value="<%= row.license_number || '' %>" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="competency_status">Competency</label>
+            <select class="form-select" id="competency_status" name="competency_status" required>
+              <% competency.forEach(function (c) { %>
+              <option value="<%= c %>" <%= (row.competency_status || 'Active') === c ? 'selected' : '' %>><%= c %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="license_expiry_date">License expiry</label>
+            <input type="date" class="form-control" id="license_expiry_date" name="license_expiry_date" value="<%= row.license_expiry_date || '' %>" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="medical_expiry_date">Medical expiry</label>
+            <input type="date" class="form-control" id="medical_expiry_date" name="medical_expiry_date" value="<%= row.medical_expiry_date || '' %>" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status" required>
+              <% statuses.forEach(function (s) { %>
+              <option value="<%= s %>" <%= (row.status || 'Active') === s ? 'selected' : '' %>><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <%
+          var _currentStatus = row.status || 'Active';
+          var _reasonRequired = _currentStatus === 'Inactive' || _currentStatus === 'Grounded';
+        %>
+        <div class="mb-3" id="status_reason_group" style="<%= _reasonRequired ? '' : 'display:none' %>">
+          <label class="form-label" for="status_reason">
+            Reason for status
+            <span class="text-danger" id="status_reason_required_marker" <%= _reasonRequired ? '' : 'style="display:none"' %>>*</span>
+          </label>
+          <textarea class="form-control" id="status_reason" name="status_reason" rows="2"
+            <%= _reasonRequired ? 'required' : '' %>
+            placeholder="Required when status is Inactive or Grounded."><%= row.status_reason || '' %></textarea>
+          <div class="form-text">Captured in the audit log when status or reason changes.</div>
+        </div>
+        <script>
+          (function () {
+            var statusEl = document.getElementById('status');
+            var group = document.getElementById('status_reason_group');
+            var marker = document.getElementById('status_reason_required_marker');
+            var reasonEl = document.getElementById('status_reason');
+            if (!statusEl || !group || !reasonEl) return;
+            function sync() {
+              var v = statusEl.value;
+              var needs = v === 'Inactive' || v === 'Grounded';
+              group.style.display = needs ? '' : 'none';
+              if (marker) marker.style.display = needs ? '' : 'none';
+              if (needs) {
+                reasonEl.setAttribute('required', 'required');
+              } else {
+                reasonEl.removeAttribute('required');
+              }
+            }
+            statusEl.addEventListener('change', sync);
+            sync();
+          })();
+        </script>
+        <div class="mb-3">
+          <label class="form-label" for="training_records">Training records (text or link)</label>
+          <textarea class="form-control" id="training_records" name="training_records" rows="2"><%= row.training_records || '' %></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="documents_path">Documents path (Doc No or folder reference)</label>
+          <input class="form-control" id="documents_path" name="documents_path" value="<%= row.documents_path || '' %>" />
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="/personnel" class="btn btn-link">Cancel</a>
+      </form>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

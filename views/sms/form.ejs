@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/nav') %>
+    <main class="container py-4" style="max-width: 860px">
+      <h1 class="h3 mb-3"><%= title %></h1>
+      <% if (typeof errors !== 'undefined' && errors && errors.length) { %>
+      <div class="alert alert-danger"><ul class="mb-0"><% errors.forEach(function (e) { %><li><%= e.msg || e %></li><% }) %></ul></div>
+      <% } %>
+      <form method="post" action="<%= action %>" class="card card-body shadow-sm">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="report_date">Report date</label>
+            <input type="date" class="form-control" id="report_date" name="report_date" required value="<%= row.report_date || '' %>" />
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="severity">Severity</label>
+            <select class="form-select" id="severity" name="severity" required>
+              <% severities.forEach(function (s) { %>
+              <option value="<%= s %>" <%= (row.severity || 'Minor') === s ? 'selected' : '' %>><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status" required>
+              <% statuses.forEach(function (s) { %>
+              <option value="<%= s %>" <%= (row.status || 'Open') === s ? 'selected' : '' %>><%= s %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="reported_by">Reported by</label>
+            <input class="form-control" id="reported_by" name="reported_by" value="<%= row.reported_by || '' %>" />
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="responsible_person">Responsible person</label>
+            <input class="form-control" id="responsible_person" name="responsible_person" value="<%= row.responsible_person || '' %>" />
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="personnel_id">Linked personnel</label>
+            <select class="form-select" id="personnel_id" name="personnel_id">
+              <option value="">—</option>
+              <% personnel.forEach(function (p) { %>
+              <option value="<%= p.id %>" <%= String(row.personnel_id || '') === String(p.id) ? 'selected' : '' %>><%= p.full_name %> — <%= p.role %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="flight_log_id">Linked flight</label>
+            <select class="form-select" id="flight_log_id" name="flight_log_id">
+              <option value="">—</option>
+              <% flights.forEach(function (f) { %>
+              <option value="<%= f.id %>" <%= String(row.flight_log_id || '') === String(f.id) ? 'selected' : '' %>>#<%= f.id %> — <%= f.flight_date %> (<%= f.pilot_name || '—' %> / <%= f.registration_number || '—' %>)</option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="description">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="3"><%= row.description || '' %></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="root_cause">Root cause</label>
+          <textarea class="form-control" id="root_cause" name="root_cause" rows="2"><%= row.root_cause || '' %></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="corrective_action">Corrective action</label>
+          <textarea class="form-control" id="corrective_action" name="corrective_action" rows="2"><%= row.corrective_action || '' %></textarea>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="due_date">Due date</label>
+            <input type="date" class="form-control" id="due_date" name="due_date" value="<%= row.due_date || '' %>" />
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="closure_date">Closure date</label>
+            <input type="date" class="form-control" id="closure_date" name="closure_date" value="<%= row.closure_date || '' %>" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a href="/sms" class="btn btn-link">Cancel</a>
+      </form>
+    </main>
+    <%- include('../partials/footer') %>
+  </body>
+</html>
